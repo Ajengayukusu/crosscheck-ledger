@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crosscheck Ledger</title>
+<style>
+:root{--paper:#fff1f2;--sheet:#ffffff;--ink:#2b0a1e;--muted:#6d4358;--red:#db2777;--amber:#f59e0b;--wash:#fbcfe8;--ok:#3f6212;--err:#ffe4e6;--plum:#4a044e;--lime:#a3e635;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}html{background:var(--paper)}body{margin:0;color:var(--ink);font-family:Newsreader,Georgia,"Times New Roman",serif;font-size:18px;line-height:1.45}
+::selection{background:var(--wash)}button,input{font:inherit}button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+.mast{display:grid;grid-template-columns:44px 1fr;gap:16px;background:var(--plum);color:#fff;border:3px solid var(--ink);box-shadow:10px 10px 0 var(--lime);padding:24px}
+.ruler{border-right:2px solid var(--lime);font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:2.2;color:var(--lime);text-align:right;padding-right:8px}
+h1{font-size:clamp(44px,11vw,92px);line-height:.9;margin:0;font-weight:900;letter-spacing:-.03em}
+.dek{font-size:clamp(20px,4vw,28px);max-width:34ch;margin:12px 0 0}
+.grid{display:grid;gap:24px;margin-top:24px}
+.panel{background:var(--sheet);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--amber);padding:20px}
+label{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+input[type=text]{width:100%;margin:8px 0 12px;padding:14px;border:2px solid var(--ink);border-radius:2px;background:#fff;color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn{border:2px solid var(--ink);border-radius:2px;padding:13px 18px;font-weight:700;background:var(--red);color:#fff;transition:transform 140ms var(--ease),opacity 140ms var(--ease)}
+.btn.secondary{background:var(--sheet);color:var(--ink)}
+.btn:active{transform:translateY(2px) scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+@media(hover:hover) and (pointer:fine){.btn:hover{transform:translateY(-2px)}.event:hover{background:var(--wash)}}
+.status{margin:16px 0 0;padding:12px;border-left:6px solid var(--amber);background:#fef3c7}
+.status.error{border-color:var(--red);background:var(--err)}
+.status.success{border-color:var(--ok);background:#ecfccb}
+.verdict{font-size:clamp(34px,8vw,58px);line-height:1;font-weight:900;margin:8px 0}
+.scale{position:relative;height:92px;margin:24px 0 8px;border-bottom:3px solid var(--ink);background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#f9a8d4 calc(10% - 1px) 10%)}
+.scale:before{content:"miner certainty";position:absolute;left:0;top:-24px;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;text-transform:uppercase}
+.tick{position:absolute;bottom:0;width:4px;height:58px;background:var(--red);transform:translateX(-50%) translateY(18px);opacity:0;transition:transform 240ms var(--ease),opacity 240ms var(--ease)}
+.tick:nth-child(even){background:var(--amber);height:42px}
+.scale.ready .tick{transform:translateX(-50%) translateY(0);opacity:1}
+.axis{display:flex;justify-content:space-between;font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.rows{border-top:2px solid var(--ink);margin-top:16px}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:12px 0;border-bottom:1px solid #f9a8d4}
+.row b{font-size:20px}.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
+.event{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid #f9a8d4;padding:14px 4px;color:var(--ink);transition:background 160ms var(--ease),transform 140ms var(--ease)}
+.event[aria-pressed=true]{background:var(--wash)}
+.empty{padding:24px 0;color:var(--muted);font-style:italic}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+footer{margin-top:32px;border-top:2px solid var(--ink);padding-top:12px;color:var(--muted)}
+@media(max-width:859px){.row{grid-template-columns:1fr}}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,7fr) minmax(320px,5fr);align-items:start}.panel{padding:28px}}
+@media(prefers-reduced-motion:reduce){.tick{transition:opacity 160ms ease;transform:translateX(-50%)}.btn,.event{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="mast">
+<div class="ruler" aria-hidden="true">100<br>80<br>60<br>40<br>20<br>0</div>
+<div>
+<h1>Crosscheck Ledger</h1>
+<p class="dek">Do subnet miners agree, or are they only loud? Measure the split before you trust the answer.</p>
+</div>
+</header>
+
+<section class="grid">
+<div class="panel">
+<label for="claim">Search a live SN6 event</label>
+<input id="claim" type="text" placeholder="Try sanctions, election, merger" autocomplete="off">
+<button class="btn" id="run">Run live check</button>
+<p class="status" id="status" role="status">Ready. Three keyless routes, no wallet, no API key.</p>
+
+<h2 class="verdict" id="verdict">No measurement yet</h2>
+<p id="summary">Run the check to read miner calls from SN6, scorer state from SN50, and a finalized head through SN19.</p>
+<div class="scale" id="scale" aria-label="Disagreement scale"></div>
+<div class="axis"><span>0 split</span><span>50</span><span>100 certain</span></div>
+
+<div class="rows" id="routes"></div>
+<div class="actions">
+<button class="btn secondary" id="download" disabled>Download evidence packet</button>
+<button class="btn secondary" id="copy" disabled>Copy packet hash</button>
+</div>
+<p class="mono" id="hash"></p>
+<h3>Attack the ledger</h3>
+<p>Try to break the proof. A tampered packet must fail replay, and a locked route must stay labelled locked.</p>
+<div class="actions">
+<button class="btn secondary" id="tamper" disabled>Tamper packet and replay</button>
+<button class="btn secondary" id="locked">Probe locked SN22 route</button>
+</div>
+<p id="attackResult" role="status"></p>
+<h3>Your paper call</h3>
+<p>Call the split before you download. Your call is sealed into the packet hash.</p>
+<div class="actions">
+<button class="btn secondary" data-call="lean">Miners lean one way</button>
+<button class="btn secondary" data-call="split">Miners are split</button>
+</div>
+<p id="callResult" role="status"></p>
+<label for="replay">Replay a packet</label>
+<input id="replay" type="file" accept="application/json">
+<p id="replayResult" role="status"></p>
+</div>
+
+<aside class="panel">
+<label>Live events with miner calls</label>
+<div id="events"><p class="empty">Nothing loaded yet. The empty state is honest until the first live read.</p></div>
+</aside>
+</section>
+<footer>Crosscheck Ledger reads public subnet surfaces. It does not ask for a wallet or a private key. Locked routes are named as locked, never counted as live.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let packet=null,events=[],selected=null,paperCall=null;
+const entropy=d=>{const h=-d.reduce((s,p)=>p>0?s+p*Math.log2(p):s,0);return h/Math.log2(d.length)};
+const peak=d=>Math.max(...d);
+function setStatus(text,kind=""){const s=$("status");s.textContent=text;s.className="status "+kind}
+function renderEvents(){
+ const q=$("claim").value.trim().toLowerCase();
+ const list=events.filter(e=>!q||e.event.description.toLowerCase().includes(q));
+ $("events").innerHTML=list.length?"":'<p class="empty">No live event matches that search. Clear the search or run the check again.</p>';
+ list.slice(0,12).forEach(e=>{
+  const b=document.createElement("button");b.className="event";b.setAttribute("aria-pressed",selected===e?"true":"false");
+  b.innerHTML=`<b>${e.calls.length} miner calls</b><br>${e.event.description}`;
+  b.onclick=()=>{selected=e;renderEvents();measure()};$("events").appendChild(b);
+ });
+}
+function measure(){
+ if(!selected)return;
+ const calls=selected.calls,peaks=calls.map(c=>peak(c.statement.distribution)),ents=calls.map(c=>entropy(c.statement.distribution));
+ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+ const certainty=Math.round(mean(peaks)*100),split=Math.round(mean(ents)*100);
+ $("verdict").textContent=certainty>=50?"Miners lean one way":"Miners are split";
+ $("summary").textContent=`${calls.length} miner calls on this event. Mean peak certainty ${certainty}%. Mean distribution entropy ${split}%. High entropy means the probability mass is spread, not settled.`;
+ const scale=$("scale");scale.classList.remove("ready");scale.innerHTML="";
+ peaks.forEach((p,i)=>{const t=document.createElement("span");t.className="tick";t.style.left=(p*100)+"%";t.style.transitionDelay=(i*30)+"ms";t.title=`Miner ${calls[i].miner_uid}: ${Math.round(p*100)}% peak`;scale.appendChild(t)});
+ requestAnimationFrame(()=>scale.classList.add("ready"));
+}
+async function sha(text){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function run(){
+ const btn=$("run");btn.disabled=true;btn.textContent="Measuring live routes";setStatus("Loading SN6, SN50, and SN19 in one read.");
+ try{
+  const res=await fetch("/api/live");if(!res.ok)throw new Error("Local live reader returned "+res.status);
+  const data=await res.json();
+  $("routes").innerHTML=data.routes.map(r=>`<div class="row"><b>${r.name}</b><span class="mono">${r.ok?"LIVE_KEYLESS":"FAILED_VISIBLE"} · ${r.latency_ms} ms · $0 · ${r.auth}</span><span>${r.ok?"Response received and kept in the packet.":"Failure kept visible: "+(r.error||r.status)}</span><span class="mono">HTTP ${r.status??"none"}</span></div>`).join("")+`<div class="row"><b>Unit cost</b><span class="mono">$0 per check · $0 per 1,000 checks</span><span>Keyless public routes only. Rate limits still apply at each subnet.</span><span class="mono">no wallet</span></div>`;
+  const sn6=data.routes[0];events=sn6.ok?(sn6.data.events||[]):[];selected=events.reduce((best,e)=>!best||e.calls.length>best.calls.length?e:best,null);renderEvents();measure();
+  const live=data.routes.filter(r=>r.ok).length;
+  packet={product:"Crosscheck Ledger",checked_at:data.checked_at,paper_call:paperCall,selected_event:selected?selected.event:null,routes:data.routes.map(r=>({name:r.name,execution_mode:r.ok?"LIVE_KEYLESS":"FAILED_VISIBLE",ok:r.ok,status:r.status,latency_ms:r.latency_ms,cost_usd:r.cost_usd,auth:r.auth,error:r.error||null}))};
+  packet.hash=await sha(JSON.stringify({...packet,hash:undefined}));
+  $("hash").textContent="Packet SHA-256: "+packet.hash;
+  $("download").disabled=false;$("copy").disabled=false;$("tamper").disabled=false;
+  setStatus(live===3?"Success. Three keyless subnet routes answered live.":"Partial read. "+live+" of 3 routes answered. Failures stay in the packet.",live===3?"success":"error");
+ }catch(e){setStatus("Error. "+e.message+". Start the local server, then run the check again.","error")}
+ btn.disabled=false;btn.textContent="Run live check";
+}
+document.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>{paperCall=b.dataset.call;$("callResult").textContent="Paper call recorded: "+b.textContent+". Run the live check to seal it into a fresh packet."});
+$("tamper").onclick=async()=>{const bad={...packet,checked_at:"2000-01-01T00:00:00Z"};const h=await sha(JSON.stringify({...bad,hash:undefined}));$("attackResult").textContent=h===packet.hash?"Attack failed to be caught. That is a bug.":"Attack caught. Tampered packet hash does not match, replay rejects it."};
+$("locked").onclick=async()=>{$("attackResult").textContent="Probing SN22 without a key.";try{const r=await(await fetch("/api/locked")).json();$("attackResult").textContent=`SN22 probe: ${r.execution_mode}, HTTP ${r.status}, ${r.latency_ms} ms. Locked routes are never counted as live.`}catch(e){$("attackResult").textContent="SN22 probe failed to run: "+e.message}};
+$("run").onclick=run;
+$("claim").addEventListener("input",renderEvents);
+$("download").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:"application/json"}));a.download="crosscheck-evidence-packet.json";a.click();URL.revokeObjectURL(a.href)};
+$("copy").onclick=async()=>{await navigator.clipboard.writeText(packet.hash);setStatus("Success. Packet hash copied.","success")};
+$("replay").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const p=JSON.parse(await f.text());const h=await sha(JSON.stringify({...p,hash:undefined}));
+ $("replayResult").textContent=h===p.hash?"Replay verified. Packet hash matches.":"Replay failed. Packet hash does not match.";}
+ catch(err){$("replayResult").textContent="Replay failed. That file is not a readable evidence packet."}
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Crosscheck Ledger design system
+
+Direction locked 21 Dec 2026 before interface code: a bright laboratory measurement sheet for people who must decide whether subnet outputs agree enough to trust. The audience scans the verdict first, then the disagreement scale, then receipts.
+
+Dataset evidence: the full design-system query returned Bento Grids, dark navy #0F172A, green accent, and Inter. Rejected because Ajeng bans dark navy and generic card grids. Style query returned Editorial Grid Magazine and Minimalist Monochrome. Color query returned red #DC2626, amber #D97706, background #FFFBEB. Typography query returned Playfair Display with Source Serif 4 and JetBrains Mono, Cormorant Garamond with Libre Baskerville, and Newsreader with Roboto. The direction uses the editorial evidence, not a raw preset.
+
+Difference from MuxPort on four axes: palette is warm measurement paper with black ink, measure red, and amber data marks instead of navy cobalt violet with yellow and pink fields. Typography is Newsreader serif for verdicts and reading, JetBrains Mono only for hashes and measured numbers, instead of signal-flag display type. Layout is an asymmetric evidence ledger with a ruler margin and ruled rows instead of manifest steps and hard-shadow blocks. Distinctive element is a moving disagreement scale with miner ticks instead of pill status stamps.
+
+Tokens: paper #FFFBEB, sheet #FFFDF4, ink #17120A, muted ink #5C4A32, measure red #C81E1E, amber #D97706, amber wash #FDE68A, rule #17120A, success ink #166534, error wash #FEE2E2. Spacing 4, 8, 16, 24, 32, 48. Radius 2px for controls, 0 for ledger sheets. Elevation is a 1px rule plus one offset sheet shadow. Motion: one main moment, miner ticks settle on the disagreement scale with transform and opacity, 240ms, cubic-bezier(0.23,1,0.32,1). Buttons press in 140ms. Hover only on fine pointers. Reduced motion removes tick travel.
+
+Components and states: primary button, secondary button, text input, event row button, file input, status line, evidence row, scale tick, packet panel. Each interactive component defines normal, hover, pressed, disabled, and focus. The run flow defines loading, empty, success, and error with recovery text.
