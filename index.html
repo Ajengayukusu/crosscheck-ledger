@@ -118,7 +118,7 @@ function renderEvents(){
 }
 function measure(){
  if(!selected)return;
- const calls=selected.calls,peaks=calls.map(c=>peak(c.statement.distribution)),ents=calls.map(c=>entropy(c.statement.distribution));
+ const calls=selected.calls.filter(c=>Array.isArray(c.statement.distribution)&&c.statement.distribution.length),peaks=calls.map(c=>peak(c.statement.distribution)),ents=calls.map(c=>entropy(c.statement.distribution));
  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const certainty=Math.round(mean(peaks)*100),split=Math.round(mean(ents)*100);
  $("verdict").textContent=certainty>=50?"Miners lean one way":"Miners are split";
