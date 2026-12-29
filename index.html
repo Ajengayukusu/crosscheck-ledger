@@ -52,7 +52,7 @@ h1 .hl{color:var(--lime)}
 @media(hover:hover) and (pointer:fine){.btn:hover:not(:disabled){transform:translateY(-2px)}}
 .hero-note{font-family:var(--mono);font-size:13px;color:#d8a7c9;margin:16px 0 0}
 /* console receipt overlapping hero */
-.console{margin:44px auto 0;max-width:1160px;padding:0 20px;transform:translateY(56px)}
+.console{margin:44px auto 0;max-width:1160px;padding:0 20px 56px}
 .receipt{background:var(--sheet);border:2px solid var(--ink);border-radius:18px;box-shadow:12px 12px 0 var(--amber);padding:26px}
 .receipt-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:2px dashed var(--line);padding-bottom:16px}
 .receipt-head b{font-family:var(--serif);font-size:22px}
@@ -72,7 +72,7 @@ background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--l
 .metric+.metric{border-left:1px solid var(--line);padding-left:18px}
 .metric .n{font-family:var(--serif);font-size:clamp(28px,5vw,42px);font-weight:700;line-height:1}
 .metric .l{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
-main{padding:96px 0 0}
+main{padding:8px 0 0}
 .page{display:none}.page.active{display:block;animation:pagein 240ms var(--ease)}
 @keyframes pagein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 section.block{padding:44px 0}
@@ -116,8 +116,10 @@ footer a{color:var(--lime)}
  .metric+.metric{padding-left:12px}
  .row{grid-template-columns:1fr}
  .step{grid-template-columns:44px 1fr}
- .console{transform:translateY(40px)}main{padding-top:72px}
- .menu{margin-left:0}
+ .menu{margin-left:0;flex-wrap:nowrap;overflow-x:auto;max-width:100%}
+ .menu button{padding:7px 13px;font-size:15px;white-space:nowrap}
+ nav .wrap{gap:10px}
+ .receipt{padding:20px}
 }
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}.tick{transition:opacity 160ms ease;transform:translateX(-50%)}
