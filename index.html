@@ -36,7 +36,7 @@ nav .wrap{display:flex;align-items:center;gap:18px;padding-top:14px;padding-bott
 .marquee{overflow:hidden;border-top:1px solid #5b145f;border-bottom:1px solid #5b145f;margin-top:34px;padding:10px 0}
 .marquee div{display:flex;gap:44px;white-space:nowrap;font-family:var(--mono);font-size:13px;letter-spacing:.1em;color:#e9b8d8;animation:scrollx 26s linear infinite;width:max-content}
 @keyframes scrollx{to{transform:translateX(-50%)}}
-.tick{box-shadow:0 0 10px rgba(219,39,119,.55)}
+
 @media(prefers-reduced-motion:reduce){.aurora,.marquee div{animation:none}}
 .hero .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
 h1{font-family:var(--serif);font-size:clamp(42px,7.2vw,84px);line-height:.98;margin:0;font-weight:700;letter-spacing:-.02em;max-width:12ch}
@@ -65,9 +65,9 @@ h1 .hl{color:var(--lime)}
 .summary{color:var(--muted);max-width:68ch;margin:0}
 .scale{position:relative;height:96px;margin:36px 0 8px;border-bottom:3px solid var(--ink);
 background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--line) calc(10% - 1px) 10%)}
-.scale:before{content:"miner certainty, one tick per miner";position:absolute;left:0;top:-26px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.tick{position:absolute;bottom:0;width:4px;height:62px;background:var(--magenta);border-radius:2px;transform:translateX(-50%) translateY(20px);opacity:0;transition:transform 240ms var(--ease),opacity 240ms var(--ease)}
-.tick:nth-child(even){background:var(--amber);height:44px}
+.scale:before{content:"miner certainty, miners per bin";position:absolute;left:0;top:-26px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tick{position:absolute;bottom:0;width:4px;min-height:14px;background:var(--magenta);border-radius:2px;transform:translateX(-50%) translateY(20px);opacity:0;transition:transform 240ms var(--ease),opacity 240ms var(--ease)}
+.tick:nth-child(even){background:var(--amber)}
 .scale.ready .tick{transform:translateX(-50%) translateY(0);opacity:1}
 .axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:22px;border-top:2px solid var(--ink)}
@@ -293,7 +293,11 @@ function measure(){
  $("mCert").textContent=certainty+"%";
  $("mEnt").textContent=split+"%";
  const scale=$("scale");scale.classList.remove("ready");scale.innerHTML="";
- peaks.forEach((p,i)=>{const t=document.createElement("span");t.className="tick";t.style.left=(p*100)+"%";t.style.transitionDelay=Math.min(i*24,720)+"ms";t.title="Miner "+calls[i].miner_uid+": "+Math.round(p*100)+"% peak";scale.appendChild(t)});
+ const bins=new Array(50).fill(0);peaks.forEach(p=>bins[Math.min(49,Math.floor(p*50))]++);
+ const maxBin=Math.max(...bins);
+ bins.forEach((n,i)=>{if(!n)return;const t=document.createElement("span");t.className="tick";
+  t.style.left=((i+.5)*2)+"%";t.style.width="1.6%";t.style.height=(18+ (n/maxBin)*72)+"%";
+  t.style.transitionDelay=(i*14)+"ms";t.title=n+" miners near "+(i*2)+"% certainty";scale.appendChild(t)});
  requestAnimationFrame(()=>scale.classList.add("ready"));
 }
 async function sha(text){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
