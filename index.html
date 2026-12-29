@@ -5,20 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Crosscheck Ledger</title>
 <meta name="description" content="Measure whether Bittensor subnet miners agree, then seal the evidence.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
 <style>
 :root{
 --plum:#2a0530;--plum2:#4a044e;--ink:#22041f;--paper:#fff7fa;--sheet:#ffffff;
 --magenta:#db2777;--magenta-deep:#9d174d;--amber:#f59e0b;--lime:#a3e635;--lime-deep:#3f6212;
 --muted:#6d4358;--line:#f3c6da;--wash:#fce7f3;--err:#ffe4e6;--okwash:#ecfccb;
---serif:Georgia,"Times New Roman",serif;--sans:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+--serif:"Clash Display",Georgia,serif;--sans:"Satoshi",-apple-system,"Segoe UI",Roboto,sans-serif;--gold:#d4af37;--gold2:#f5d67b;--ivory:#fffdf6;
 --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--ease:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box}html{background:var(--paper);overflow-x:clip;scroll-behavior:smooth}
-body{margin:0;color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55}
+body{margin:0}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.05;z-index:60;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.55}
 ::selection{background:var(--wash)}button,input{font:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .wrap{max-width:1160px;margin:0 auto;padding:0 20px}
 /* nav */
-nav{position:sticky;top:0;z-index:20;background:var(--plum);color:#fff}
+nav{position:sticky;top:0;z-index:20;background:rgba(42,5,48,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,175,55,.35);color:#fff}
 nav .wrap{display:flex;align-items:center;gap:18px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:20px;color:#fff;text-decoration:none}
 .logo svg{display:block}
@@ -39,12 +43,13 @@ nav .wrap{display:flex;align-items:center;gap:18px;padding-top:14px;padding-bott
 
 @media(prefers-reduced-motion:reduce){.aurora,.marquee div{animation:none}}
 .hero .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
-h1{font-family:var(--serif);font-size:clamp(42px,7.2vw,84px);line-height:.98;margin:0;font-weight:700;letter-spacing:-.02em;max-width:12ch}
-h1 .hl{color:var(--lime)}
+h1{font-family:var(--serif);font-size:clamp(42px,7.2vw,84px);line-height:.98;margin:0;font-weight:700;letter-spacing:-.015em;max-width:12ch}
+h1 .hl{background:linear-gradient(100deg,var(--lime) 20%,var(--gold2) 45%,var(--lime) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s ease-in-out infinite}
+@keyframes shine{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
 .hero p.sub{font-size:clamp(17px,2.2vw,20px);color:#f0c9e2;max-width:44ch;margin:20px 0 28px}
 .cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .btn{border:2px solid var(--ink);border-radius:999px;padding:14px 26px;font-weight:700;background:var(--magenta);color:#fff;transition:transform 140ms var(--ease),opacity 140ms var(--ease)}
-.btn.lime{background:var(--lime);color:var(--plum);border-color:var(--lime)}
+.btn.lime{background:linear-gradient(120deg,var(--lime),#d9f99d);color:var(--plum);border-color:transparent;box-shadow:0 10px 28px rgba(163,230,53,.35)}
 .btn.ghost{background:transparent;color:#fff;border-color:#7e2a72}
 .btn.secondary{background:var(--sheet);color:var(--ink)}
 .btn:active{transform:translateY(2px) scale(.98)}
@@ -56,10 +61,10 @@ h1 .hl{color:var(--lime)}
 .console{margin:34px 0 0}
 @media(min-width:980px){.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;padding-top:8px;padding-bottom:72px}
 .console{margin:0}.hero{padding-top:64px}}
-.receipt{color:var(--ink);background:var(--sheet);border:2px solid var(--ink);border-radius:18px;box-shadow:12px 12px 0 var(--amber);padding:26px}
+.receipt{color:var(--ink);background:linear-gradient(165deg,var(--ivory),#fff5e6);border:1.5px solid var(--gold);border-radius:22px;box-shadow:0 30px 70px rgba(0,0,0,.45),12px 12px 0 rgba(212,175,55,.85);padding:28px}
 .receipt-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:2px dashed var(--line);padding-bottom:16px}
 .receipt-head b{font-family:var(--serif);font-size:22px}
-.stamp{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;border:2px solid var(--lime-deep);color:var(--lime-deep);border-radius:6px;padding:4px 10px;transform:rotate(-3deg);align-self:center}
+.stamp{background:linear-gradient(120deg,#fef9c3,#fde68a);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;border:2px solid var(--lime-deep);color:var(--lime-deep);border-radius:6px;padding:4px 10px;transform:rotate(-3deg);align-self:center}
 .stamp.wait{border-color:var(--amber);color:#92400e}
 .verdict{font-family:var(--serif);font-size:clamp(32px,6vw,54px);line-height:1.05;font-weight:700;margin:20px 0 8px}
 .summary{color:var(--muted);max-width:68ch;margin:0}
