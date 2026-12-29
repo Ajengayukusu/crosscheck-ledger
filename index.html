@@ -152,7 +152,6 @@ Crosscheck Ledger</a>
 <p class="sub">Subnet miners can sound certain and still disagree. Crosscheck Ledger plots every miner call, then seals the evidence so anyone can replay it.</p>
 <div class="cta-row">
 <button class="btn lime" id="runHero">Run live check</button>
-<button class="btn ghost" data-page="proof">See the proof</button>
 </div>
 <p class="hero-note">No wallet. No API key. $0 per check.</p>
 
@@ -262,6 +261,8 @@ const entropy=d=>{const h=-d.reduce((s,p)=>p>0?s+p*Math.log2(p):s,0);return h/Ma
 const peak=d=>Math.max(...d);
 function setStatus(t,k=""){const s=$("status");s.textContent=t;s.className="status "+k}
 function showPage(name){
+ document.body.dataset.page=name;
+ document.querySelector(".hero").style.display=name==="measure"?"":"none";
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id==="page-"+name));
  document.querySelectorAll(".menu button").forEach(b=>b.setAttribute("aria-current",b.dataset.page===name?"page":"false"));
  window.scrollTo({top:0,behavior:"smooth"});
