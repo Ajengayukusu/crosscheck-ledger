@@ -174,6 +174,8 @@ Crosscheck Ledger</a>
 <button class="btn secondary" id="copy" disabled>Copy packet hash</button>
 </div>
 <div class="hashbox" id="hashbox" hidden>Packet SHA-256<br><b id="hash"></b></div>
+<details id="packetDetails" hidden style="margin-top:16px"><summary style="cursor:pointer;font-weight:700">Inspect packet contents</summary>
+<pre id="packetJson" class="mono" style="white-space:pre-wrap;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px;max-height:340px;overflow:auto"></pre></details>
 </div>
 </section>
 </div></div>
@@ -190,7 +192,10 @@ Crosscheck Ledger</a>
 <section class="block">
 <h2>Every route, labelled as it answered.</h2>
 <p class="lede">Live routes are counted. Failed routes stay visible. Locked routes are never dressed up as live.</p>
-<div class="rows" id="routes"><p class="empty">No routes read yet. Run the live check on the Measure page.</p></div>
+<h3 style="font-family:var(--serif);font-size:26px;margin:0 0 6px">Routes</h3><div class="rows" id="routes"><p class="empty">No routes read yet. Run the live check on the Measure page.</p></div>
+<h3 style="font-family:var(--serif);font-size:26px;margin:36px 0 6px">Check history</h3>
+<p style="color:var(--muted);margin:0 0 10px">Every check you run in this session, newest first. Nothing leaves your browser.</p>
+<div class="rows" id="history"><p class="empty">No checks yet this session.</p></div>
 </section>
 </div></div>
 
@@ -233,7 +238,7 @@ Crosscheck Ledger</a>
 
 <script>
 const $=id=>document.getElementById(id);
-let packet=null,events=[],selected=null,paperCall=null;
+let packet=null,events=[],selected=null,paperCall=null;const history=[];
 const entropy=d=>{const h=-d.reduce((s,p)=>p>0?s+p*Math.log2(p):s,0);return h/Math.log2(d.length)};
 const peak=d=>Math.max(...d);
 function setStatus(t,k=""){const s=$("status");s.textContent=t;s.className="status "+k}
@@ -313,6 +318,9 @@ async function run(){
    routes:routes.map(r=>({name:r.name,execution_mode:r.ok?"LIVE_KEYLESS":"FAILED_VISIBLE",ok:r.ok,status:r.status,latency_ms:r.latency_ms,cost_usd:r.cost_usd,auth:r.auth,error:r.error,detail:routeDetail(r)}))};
   packet.hash=await sha(JSON.stringify({...packet,hash:undefined}));
   $("hash").textContent=packet.hash;$("hashbox").hidden=false;
+  $("packetJson").textContent=JSON.stringify(packet,null,2);$("packetDetails").hidden=false;
+  history.unshift({at:packet.checked_at,live,verdict:$("verdict").textContent,hash:packet.hash});
+  $("history").innerHTML=history.map(h=>`<div class="row"><b>${h.verdict}</b><span class="desc">${new Date(h.at).toLocaleString()} · ${h.live} of 3 routes live</span><span class="mono">${h.hash.slice(0,12)}…</span></div>`).join("");
   $("download").disabled=false;$("copy").disabled=false;$("tamper").disabled=false;
   const stamp=$("stamp");
   stamp.textContent=live===3?"SEALED · 3 LIVE ROUTES":"PARTIAL · "+live+" OF 3 LIVE";
