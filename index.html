@@ -24,7 +24,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 /* nav */
 nav{position:sticky;top:0;z-index:20;background:rgba(42,5,48,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(212,175,55,.35);color:#fff}
 nav .wrap{display:flex;align-items:center;gap:18px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;font-size:20px;color:#fff;text-decoration:none}
+.logo{display:flex;align-items:center;gap:12px;letter-spacing:.01em;font-family:var(--serif);font-weight:700;font-size:20px;color:#fff;text-decoration:none}
 .logo svg{display:block}
 .menu{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 .menu button{background:transparent;border:1px solid transparent;color:#f5d0e6;border-radius:999px;padding:8px 16px;font-weight:600;transition:background 160ms var(--ease),color 160ms var(--ease)}
@@ -43,7 +43,7 @@ nav .wrap{display:flex;align-items:center;gap:18px;padding-top:14px;padding-bott
 
 @media(prefers-reduced-motion:reduce){.aurora,.marquee div{animation:none}}
 .hero .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
-h1{font-family:var(--serif);font-size:clamp(42px,7.2vw,84px);line-height:.98;margin:0;font-weight:700;letter-spacing:-.015em;max-width:12ch}
+h1{font-family:var(--serif);font-size:clamp(42px,5.6vw,76px);line-height:.98;margin:0;font-weight:700;letter-spacing:-.015em;max-width:12ch}
 h1 .hl{background:linear-gradient(100deg,var(--lime) 20%,var(--gold2) 45%,var(--lime) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s ease-in-out infinite}
 @keyframes shine{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
 .hero p.sub{font-size:clamp(17px,2.2vw,20px);color:#f0c9e2;max-width:44ch;margin:20px 0 28px}
@@ -190,7 +190,6 @@ Crosscheck Ledger</a>
 <div class="panel">
 <label for="claim">Search a live SN6 event</label>
 <input id="claim" type="text" placeholder="Try sanctions, election, merger" autocomplete="off">
-<button class="btn" id="run">Run live check</button>
 <p class="status" id="status" role="status">Ready. Three keyless routes, no wallet, no API key.</p>
 <div class="actions">
 <button class="btn secondary" id="download" disabled>Download evidence packet</button>
@@ -251,7 +250,7 @@ Crosscheck Ledger</a>
 <section class="close"><div class="wrap">
 <h2>Trust the split you can replay.</h2>
 <p>One live check, three subnet routes, one sealed receipt. Free to run, free to attack, impossible to quietly rewrite.</p>
-<div class="cta-row"><button class="btn lime" id="runClose">Run live check</button></div>
+<div class="cta-row"><button class="btn lime" data-page="measure">Back to Measure</button></div>
 </div></section>
 </main>
 <footer><div class="wrap">
@@ -330,7 +329,7 @@ function routeDetail(r){
  return "Finalized head "+String(r.data.result||"").slice(0,18)+"…";
 }
 async function run(){
- const btns=[$("run"),$("runHero"),$("runClose")];
+ const btns=[$("runHero")];
  btns.forEach(b=>{b.disabled=true;b.textContent="Measuring live routes"});
  setStatus("Loading SN6, SN50, and SN19 in one read.");
  try{
@@ -358,8 +357,9 @@ async function run(){
  }catch(e){setStatus("Error. "+e.message+". Check your connection, then run the check again.","error")}
  btns.forEach(b=>{b.disabled=false;b.textContent="Run live check"});
 }
-["run","runHero","runClose"].forEach(id=>$(id).onclick=run);
+$("runHero").onclick=run;
 $("claim").addEventListener("input",renderEvents);
+$("claim").addEventListener("keydown",e=>{if(e.key==="Enter")run()});
 document.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>{paperCall=b.dataset.call;$("callResult").textContent="Paper call recorded: "+b.textContent+". Run the live check to seal it into a fresh packet."});
 $("tamper").onclick=async()=>{const bad={...packet,checked_at:"2000-01-01T00:00:00Z"};const h=await sha(JSON.stringify({...bad,hash:undefined}));$("attackResult").textContent=h===packet.hash?"Attack failed to be caught. That is a bug.":"Attack caught. Tampered packet hash does not match, replay rejects it."};
 $("locked").onclick=async()=>{
