@@ -27,7 +27,17 @@ nav .wrap{display:flex;align-items:center;gap:18px;padding-top:14px;padding-bott
 .menu button[aria-current="page"]{background:#fff;color:var(--plum)}
 @media(hover:hover) and (pointer:fine){.menu button:hover{color:#fff;border-color:#7e2a72}}
 /* hero */
-.hero{background:var(--plum);color:#fff;padding:56px 0 0;overflow:hidden}
+.hero{position:relative;background:radial-gradient(900px 520px at 85% -10%,#7e1060 0%,transparent 60%),radial-gradient(700px 460px at -10% 30%,#3b0764 0%,transparent 55%),var(--plum);color:#fff;padding:56px 0 0;overflow:hidden}
+#tickfield{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+.hero .wrap,.console{position:relative;z-index:2}
+.receipt{transition:transform 200ms var(--ease);transform-style:preserve-3d;will-change:transform}
+.aurora{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,40px) scale(1.18)}}
+.marquee{overflow:hidden;border-top:1px solid #5b145f;border-bottom:1px solid #5b145f;margin-top:34px;padding:10px 0}
+.marquee div{display:flex;gap:44px;white-space:nowrap;font-family:var(--mono);font-size:13px;letter-spacing:.1em;color:#e9b8d8;animation:scrollx 26s linear infinite;width:max-content}
+@keyframes scrollx{to{transform:translateX(-50%)}}
+.tick{box-shadow:0 0 10px rgba(219,39,119,.55)}
+@media(prefers-reduced-motion:reduce){.aurora,.marquee div{animation:none}}
 .hero .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
 h1{font-family:var(--serif);font-size:clamp(46px,9vw,104px);line-height:.98;margin:0;font-weight:700;letter-spacing:-.02em;max-width:12ch}
 h1 .hl{color:var(--lime)}
@@ -128,7 +138,10 @@ Crosscheck Ledger</a>
 </div>
 </div></nav>
 
-<header class="hero"><div class="wrap">
+<header class="hero"><canvas id="tickfield" aria-hidden="true"></canvas>
+<div class="aurora" style="width:420px;height:420px;background:#db2777;top:-160px;right:6%"></div>
+<div class="aurora" style="width:300px;height:300px;background:#a3e635;bottom:10%;left:-120px;opacity:.28;animation-delay:-6s"></div>
+<div class="wrap">
 <p class="kicker">Bittensor subnets SN6 · SN50 · SN19</p>
 <h1>Agreement you can <span class="hl">measure.</span></h1>
 <p class="sub">Subnet miners can sound certain and still disagree. Crosscheck Ledger plots every miner call, then seals the evidence so anyone can replay it.</p>
@@ -137,6 +150,7 @@ Crosscheck Ledger</a>
 <button class="btn ghost" data-page="proof">See the proof</button>
 </div>
 <p class="hero-note">No wallet. No API key. $0 per check.</p>
+<div class="marquee" aria-hidden="true"><div><span>SN6 MINER CALLS</span><span>SN50 SCORER STATE</span><span>SN19 FINALIZED HEAD</span><span>SHA-256 SEALED PACKET</span><span>REPLAY REJECTS TAMPERING</span><span>SN6 MINER CALLS</span><span>SN50 SCORER STATE</span><span>SN19 FINALIZED HEAD</span><span>SHA-256 SEALED PACKET</span><span>REPLAY REJECTS TAMPERING</span></div></div>
 </div>
 <div class="console"><div class="receipt" aria-live="polite">
 <div class="receipt-head"><b>Disagreement receipt</b><span class="stamp wait" id="stamp">NOT MEASURED YET</span></div>
@@ -346,6 +360,36 @@ $("replay").addEventListener("change",async e=>{
  $("replayResult").textContent=h===p.hash?"Replay verified. Packet hash matches.":"Replay failed. Packet hash does not match.";}
  catch(err){$("replayResult").textContent="Replay failed. That file is not a readable evidence packet."}
 });
+// living tick field: miner ticks drift down and settle, colors from the palette
+(function(){
+ const c=$("tickfield"),x=c.getContext("2d");let W,H,ticks=[];
+ const colors=["#db2777","#f59e0b","#a3e635","#f0abfc"];
+ function size(){W=c.width=c.offsetWidth;H=c.height=c.offsetHeight;
+  ticks=Array.from({length:Math.min(160,W/9)},()=>({x:Math.random()*W,y:Math.random()*H,h:18+Math.random()*54,v:.25+Math.random()*.8,col:colors[Math.random()*4|0],a:.25+Math.random()*.6}));}
+ size();addEventListener("resize",size);
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function frame(){x.clearRect(0,0,W,H);
+  for(const t of ticks){x.globalAlpha=t.a;x.fillStyle=t.col;x.fillRect(t.x,t.y,3.4,t.h);
+   t.y+=t.v;if(t.y>H){t.y=-t.h;t.x=Math.random()*W}}
+  x.globalAlpha=1;if(!reduced)requestAnimationFrame(frame)}
+ frame();
+})();
+// receipt tilts toward the cursor, settles flat on leave
+(function(){
+ const r=document.querySelector(".receipt");
+ if(matchMedia("(hover: none)").matches)return;
+ r.addEventListener("pointermove",e=>{const b=r.getBoundingClientRect();
+  const dx=(e.clientX-b.left)/b.width-.5,dy=(e.clientY-b.top)/b.height-.5;
+  r.style.transform=`perspective(1100px) rotateY(${dx*5}deg) rotateX(${-dy*5}deg)`});
+ r.addEventListener("pointerleave",()=>r.style.transform="");
+})();
+// counters count up when a measurement lands
+const _measure=measure;
+measure=function(){_measure();
+ [["mCalls",parseInt($("mCalls").textContent)||0,""],["mCert",parseInt($("mCert").textContent)||0,"%"],["mEnt",parseInt($("mEnt").textContent)||0,"%"]]
+ .forEach(([id,target,suffix])=>{const el=$(id),t0=performance.now();
+  (function step(t){const p=Math.min((t-t0)/700,1);el.textContent=Math.round(target*(1-Math.pow(1-p,3)))+suffix;
+   if(p<1)requestAnimationFrame(step)})(t0)});};
 </script>
 </body>
 </html>
