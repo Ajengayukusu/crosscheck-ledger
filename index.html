@@ -25,7 +25,7 @@ nav .wrap{display:flex;align-items:center;gap:18px;padding-top:14px;padding-bott
 .menu{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 .menu button{background:transparent;border:1px solid transparent;color:#f5d0e6;border-radius:999px;padding:8px 16px;font-weight:600;transition:background 160ms var(--ease),color 160ms var(--ease)}
 .menu button[aria-current="page"]{background:#fff;color:var(--plum)}
-@media(hover:hover) and (pointer:fine){.menu button:hover{color:#fff;border-color:#7e2a72}}
+@media(hover:hover) and (pointer:fine){.menu button:hover:not([aria-current="page"]){color:#fff;border-color:#7e2a72}}
 /* hero */
 .hero{position:relative;background:radial-gradient(900px 520px at 85% -10%,#7e1060 0%,transparent 60%),radial-gradient(700px 460px at -10% 30%,#3b0764 0%,transparent 55%),var(--plum);color:#fff;padding:56px 0 0;overflow:hidden}
 #tickfield{position:absolute;inset:0;width:100%;height:100%;opacity:.32;pointer-events:none}
@@ -88,7 +88,7 @@ h2{font-family:var(--serif);font-size:clamp(32px,5.4vw,52px);line-height:1.05;ma
 .step p{margin:0;color:var(--muted);max-width:62ch}
 .panel{background:var(--sheet);border:2px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--wash);padding:26px}
 label{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-input[type=text]{width:100%;margin:8px 0 14px;padding:14px 16px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+input{max-width:100%}input[type=text]{width:100%;margin:8px 0 14px;padding:14px 16px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
 .status{margin:16px 0 0;padding:13px 16px;border-left:6px solid var(--amber);background:#fef3c7;border-radius:0 10px 10px 0}
 .status.error{border-color:var(--magenta);background:var(--err)}
 .status.success{border-color:var(--lime-deep);background:var(--okwash)}
