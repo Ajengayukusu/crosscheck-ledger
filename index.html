@@ -50,6 +50,7 @@ nav .wrap{display:flex;align-items:center;gap:18px;padding-top:14px;padding-bott
 .hero .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--lime);margin:0 0 18px}
 h1{font-family:var(--serif);font-size:clamp(42px,5.6vw,76px);line-height:.98;margin:0;font-weight:700;letter-spacing:-.015em;max-width:12ch}
 h1 .hl{background:linear-gradient(100deg,var(--lime) 20%,var(--gold2) 45%,var(--lime) 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s ease-in-out infinite}
+@keyframes stampin{from{transform:rotate(-9deg) scale(1.7);opacity:0}to{transform:rotate(-3deg) scale(1);opacity:1}}
 @keyframes shine{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
 .hero p.sub{font-size:clamp(17px,2.2vw,20px);color:#f0c9e2;max-width:44ch;margin:20px 0 28px}
 .cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
@@ -69,15 +70,15 @@ h1 .hl{background:linear-gradient(100deg,var(--lime) 20%,var(--gold2) 45%,var(--
 .receipt{color:var(--ink);background:linear-gradient(165deg,var(--ivory),#fff5e6);border:1.5px solid var(--gold);border-radius:22px;box-shadow:0 30px 70px rgba(0,0,0,.45),12px 12px 0 rgba(212,175,55,.85);padding:28px}
 .receipt-head{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:2px dashed var(--line);padding-bottom:16px}
 .receipt-head b{font-family:var(--serif);font-size:22px}
-.stamp{background:linear-gradient(120deg,#fef9c3,#fde68a);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;border:2px solid var(--lime-deep);color:var(--lime-deep);border-radius:6px;padding:4px 10px;transform:rotate(-3deg);align-self:center}
+.stamp{animation:stampin 420ms cubic-bezier(.2,1.6,.4,1);background:linear-gradient(120deg,#fef9c3,#fde68a);font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;border:2px solid var(--lime-deep);color:var(--lime-deep);border-radius:6px;padding:4px 10px;transform:rotate(-3deg);align-self:center}
 .stamp.wait{border-color:var(--amber);color:#92400e}
 .verdict{font-family:var(--serif);font-size:clamp(32px,6vw,54px);line-height:1.05;font-weight:700;margin:20px 0 8px}
 .summary{color:var(--muted);max-width:68ch;margin:0}
 .scale{position:relative;height:96px;margin:36px 0 8px;border-bottom:3px solid var(--ink);
 background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--line) calc(10% - 1px) 10%)}
 .scale:before{content:"miner certainty, miners per bin";position:absolute;left:0;top:-26px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.tick{position:absolute;bottom:0;width:4px;min-height:14px;background:var(--magenta);border-radius:2px;transform:translateX(-50%) translateY(20px);opacity:0;transition:transform 240ms var(--ease),opacity 240ms var(--ease)}
-.tick:nth-child(even){background:var(--amber)}
+.tick{position:absolute;bottom:0;width:4px;min-height:14px;background:linear-gradient(90deg,#9d174d,var(--magenta) 55%,#f472b6);border-radius:3px 3px 0 0;box-shadow:2px 0 0 rgba(42,5,48,.18);transform-origin:bottom;transform:translateX(-50%) translateY(20px);opacity:0;transition:transform 240ms var(--ease),opacity 240ms var(--ease)}
+.tick:nth-child(even){background:linear-gradient(90deg,#b45309,var(--amber) 55%,#fcd34d)}
 .scale.ready .tick{transform:translateX(-50%) translateY(0);opacity:1}
 .axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:22px;border-top:2px solid var(--ink)}
@@ -388,6 +389,15 @@ $("replay").addEventListener("change",async e=>{
    t.y+=t.v;if(t.y>H){t.y=-t.h;t.x=Math.random()*W}}
   x.globalAlpha=1;if(!reduced)requestAnimationFrame(frame)}
  frame();
+})();
+// hero layers parallax with the cursor
+(function(){
+ const hero=document.querySelector(".hero"),field=$("tickfield");
+ if(matchMedia("(hover: none)").matches)return;
+ hero.addEventListener("pointermove",e=>{const b=hero.getBoundingClientRect();
+  const dx=(e.clientX-b.left)/b.width-.5,dy=(e.clientY-b.top)/b.height-.5;
+  field.style.transform=`translate(${dx*-14}px,${dy*-10}px) scale(1.04)`});
+ hero.addEventListener("pointerleave",()=>field.style.transform="");
 })();
 // receipt tilts toward the cursor, settles flat on leave
 (function(){
