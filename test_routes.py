@@ -7,10 +7,17 @@ def get(url):
         return r.status, json.loads(r.read())
 
 def post(url, payload):
-    req = urllib.request.Request(url, data=json.dumps(payload).encode(),
-        headers={"content-type": "application/json","user-agent":"CrosscheckLedger/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.status, json.loads(r.read())
+    last = None
+    for _ in range(3):
+        req = urllib.request.Request(url, data=json.dumps(payload).encode(),
+            headers={"content-type": "application/json", "accept": "application/json",
+                     "user-agent": "curl/8.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.status, json.loads(r.read())
+        except Exception as e:
+            last = e
+    raise last
 
 def test_sn6():
     s, d = get("https://api.numinouslabs.io/api/v3/dkg/calls")
