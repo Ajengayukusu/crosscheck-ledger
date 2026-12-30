@@ -31,6 +31,18 @@ def test_sn19():
     assert s == 200 and d["result"].startswith("0x")
     return d["result"][:18] + "..."
 
+def test_sn6_board():
+    s, d = get("https://api.numinouslabs.io/api/v3/dkg/board")
+    ms = d["miners"]; right = sum(m["statements_right"] for m in ms)
+    wrong = sum(m["statements_wrong"] for m in ms)
+    assert s == 200 and ms and right + wrong > 0
+    return f"{len(ms)} miners, hit rate {right/(right+wrong):.1%}"
+
+def test_sn64():
+    s, d = get("https://llm.chutes.ai/v1/models")
+    assert s == 200 and d["data"]
+    return f"{len(d['data'])} models"
+
 def test_packet_hash_rejects_tamper():
     packet = {"product": "Crosscheck Ledger", "checked_at": "2026-12-31T00:00:00Z"}
     digest = hashlib.sha256(json.dumps(packet, sort_keys=True).encode()).hexdigest()
@@ -39,6 +51,6 @@ def test_packet_hash_rejects_tamper():
     return "tamper rejected"
 
 if __name__ == "__main__":
-    for fn in [test_sn6, test_sn50, test_sn19, test_packet_hash_rejects_tamper]:
+    for fn in [test_sn6, test_sn50, test_sn19, test_sn6_board, test_sn64, test_packet_hash_rejects_tamper]:
         print("PASS", fn.__name__, fn())
-    print("4/4 passed")
+    print("6/6 passed")

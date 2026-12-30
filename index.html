@@ -6,7 +6,7 @@
 <title>Crosscheck Ledger</title>
 <meta name="description" content="Measure whether Bittensor subnet miners agree, then seal the evidence.">
 <meta property="og:title" content="Crosscheck Ledger">
-<meta property="og:description" content="Agreement you can measure. Three live Bittensor subnet routes, one sealed evidence packet.">
+<meta property="og:description" content="Agreement you can measure. Five live Bittensor subnet routes, one sealed evidence packet.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#2a0530">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' rx='7' fill='%23db2777'/%3E%3Cpath d='M8 21V11M15 21V7M22 21v-7' stroke='white' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -158,7 +158,7 @@ Crosscheck Ledger</a>
 <div class="aurora" style="width:420px;height:420px;background:#db2777;top:-160px;right:6%"></div>
 <div class="aurora" style="width:300px;height:300px;background:#a3e635;bottom:10%;left:-120px;opacity:.28;animation-delay:-6s"></div>
 <div class="hero-grid"><div class="hero-copy">
-<p class="kicker">Bittensor subnets SN6 · SN50 · SN19</p>
+<p class="kicker">Bittensor subnets SN6 · SN50 · SN19 · SN64</p>
 <h1>Agreement you can <span class="hl">measure.</span></h1>
 <p class="sub">Miner calls plotted. Evidence sealed. Anyone can replay it.</p>
 <div class="cta-row">
@@ -195,7 +195,7 @@ Crosscheck Ledger</a>
 <div class="panel">
 <label for="claim">Search a live SN6 event</label>
 <input id="claim" type="text" placeholder="Try sanctions, election, merger" autocomplete="off">
-<p class="status" id="status" role="status">Ready. Three keyless routes, no wallet, no API key.</p>
+<p class="status" id="status" role="status">Ready. Five keyless routes, no wallet, no API key.</p>
 <div class="actions">
 <button class="btn secondary" id="download" disabled>Download evidence packet</button>
 <button class="btn secondary" id="copy" disabled>Copy packet hash</button>
@@ -320,19 +320,23 @@ async function readRoutes(){
  return Promise.all([
   timed("SN6 Numinous miner calls",()=>fetchJson("https://api.numinouslabs.io/api/v3/dkg/calls")),
   timed("SN50 Synth scorer status",()=>fetchJson("https://sn50-validator-test-450480.s3.us-east-2.amazonaws.com/v1/latest/status.json")),
-  timed("SN19 blockmachine finalized head",()=>fetchJson("https://rpc.blockmachine.io",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"chain_getFinalizedHead",params:[]})}))
+  timed("SN19 blockmachine finalized head",()=>fetchJson("https://rpc.blockmachine.io",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"chain_getFinalizedHead",params:[]})})),
+  timed("SN6 Numinous judged board",()=>fetchJson("https://api.numinouslabs.io/api/v3/dkg/board")),
+  timed("SN64 Chutes model catalog",()=>fetchJson("https://llm.chutes.ai/v1/models"))
  ]);
 }
 function routeDetail(r){
  if(!r.ok)return "Failure kept visible: "+r.error;
  if(r.name.startsWith("SN6"))return (r.data.events||[]).length+" live events with miner calls.";
  if(r.name.startsWith("SN50"))return "Scorer state at block "+(r.data.metagraph?r.data.metagraph.block:"unknown")+", "+(r.data.metagraph?r.data.metagraph.n:"?")+" neurons.";
+ if(r.name.includes("board")){const ms=r.data.miners||[];const right=ms.reduce((a,m)=>a+m.statements_right,0);const wrong=ms.reduce((a,m)=>a+m.statements_wrong,0);return ms.length+" miners judged. Field hit rate "+(100*right/(right+wrong)).toFixed(1)+"% of "+(right+wrong).toLocaleString()+" judged statements. Certainty is not correctness.";}
+ if(r.name.startsWith("SN64"))return (r.data.data||[]).length+" live models in the public catalog, priced per token.";
  return "Finalized head "+String(r.data.result||"").slice(0,18)+"…";
 }
 async function run(){
  const btns=[$("runHero")];
  btns.forEach(b=>{b.disabled=true;b.textContent="Measuring live routes"});
- setStatus("Loading SN6, SN50, and SN19 in one read.");
+ setStatus("Loading five keyless subnet routes in one read.");
  try{
   const routes=await readRoutes();
   $("routes").innerHTML=routes.map(r=>
@@ -349,12 +353,12 @@ async function run(){
   $("hash").textContent=packet.hash;$("hashbox").hidden=false;
   $("packetJson").textContent=JSON.stringify(packet,null,2);$("packetDetails").hidden=false;
   history.unshift({at:packet.checked_at,live,verdict:$("verdict").textContent,hash:packet.hash});
-  $("history").innerHTML=history.map(h=>`<div class="row"><b>${h.verdict}</b><span class="desc">${new Date(h.at).toLocaleString()} · ${h.live} of 3 routes live</span><span class="mono">${h.hash.slice(0,12)}…</span></div>`).join("");
+  $("history").innerHTML=history.map(h=>`<div class="row"><b>${h.verdict}</b><span class="desc">${new Date(h.at).toLocaleString()} · ${h.live} of 5 routes live</span><span class="mono">${h.hash.slice(0,12)}…</span></div>`).join("");
   $("download").disabled=false;$("copy").disabled=false;$("tamper").disabled=false;
   const stamp=$("stamp");
-  stamp.textContent=live===3?"SEALED · 3 LIVE ROUTES":"PARTIAL · "+live+" OF 3 LIVE";
-  stamp.className="stamp"+(live===3?"":" wait");
-  setStatus(live===3?"Success. Three keyless subnet routes answered live.":"Partial read. "+live+" of 3 routes answered. Failures stay in the packet.",live===3?"success":"error");
+  stamp.textContent=live===5?"SEALED · 5 LIVE ROUTES":"PARTIAL · "+live+" OF 5 LIVE";
+  stamp.className="stamp"+(live===5?"":" wait");
+  setStatus(live===5?"Success. Five keyless subnet routes answered live.":"Partial read. "+live+" of 5 routes answered. Failures stay in the packet.",live===5?"success":"error");
  }catch(e){setStatus("Error. "+e.message+". Check your connection, then run the check again.","error")}
  btns.forEach(b=>{b.disabled=false;b.textContent="Run live check"});
 }
