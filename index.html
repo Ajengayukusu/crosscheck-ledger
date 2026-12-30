@@ -159,7 +159,7 @@ Crosscheck Ledger</a>
 <div class="hero-grid"><div class="hero-copy">
 <p class="kicker">Bittensor subnets SN6 · SN50 · SN19</p>
 <h1>Agreement you can <span class="hl">measure.</span></h1>
-<p class="sub">Subnet miners can sound certain and still disagree. Crosscheck Ledger plots every miner call, then seals the evidence so anyone can replay it.</p>
+<p class="sub">Miner calls plotted. Evidence sealed. Anyone can replay it.</p>
 <div class="cta-row">
 <button class="btn lime" id="runHero">Run live check</button>
 </div>
@@ -169,7 +169,7 @@ Crosscheck Ledger</a>
 <div class="console"><div class="receipt" aria-live="polite">
 <div class="receipt-head"><b>Disagreement receipt</b><span class="stamp wait" id="stamp">NOT MEASURED YET</span></div>
 <p class="verdict" id="verdict">No measurement yet</p>
-<p class="summary" id="summary">Run the live check. Miner calls from SN6 land on the scale below, anchored by SN50 scorer state and the SN19 finalized head.</p>
+<p class="summary" id="summary">Press Run live check.</p>
 <div class="scale" id="scale" aria-label="Disagreement scale, one tick per miner"></div>
 <div class="axis"><span>0 split</span><span>50</span><span>100 certain</span></div>
 <div class="metrics">
@@ -183,11 +183,10 @@ Crosscheck Ledger</a>
 <main>
 <div class="page active" id="page-measure"><div class="wrap">
 <section class="block">
-<h2>Three reads. One sealed packet.</h2>
-<p class="lede">Every number on this page comes from a live public subnet surface, read in your browser at the moment you ask.</p>
+<h2>How it works</h2>
 <div class="steps">
-<div class="step"><div class="no">1</div><div><h3>Read the miners</h3><p>SN6 miner calls carry a 32-bin probability distribution each. Peak certainty shows how settled a miner is. Entropy shows how spread the mass is.</p></div></div>
-<div class="step"><div class="no">2</div><div><h3>Anchor the moment</h3><p>SN50 scorer state and the SN19 finalized head pin the measurement to a chain height, so the receipt cannot quietly drift to another time.</p></div></div>
+<div class="step"><div class="no">1</div><div><h3>Read the miners</h3><p>Each SN6 miner call carries a 32-bin distribution. Certainty and entropy measure the split.</p></div></div>
+<div class="step"><div class="no">2</div><div><h3>Anchor the moment</h3><p>SN50 scorer state and the SN19 finalized head pin the receipt to a chain height.</p></div></div>
 <div class="step"><div class="no">3</div><div><h3>Seal and replay</h3><p>The evidence packet carries a SHA-256 hash. Download it, replay it here, or tamper with it in the Attack page and watch replay reject the fake.</p></div></div>
 </div>
 </section>
@@ -209,37 +208,34 @@ Crosscheck Ledger</a>
 
 <div class="page" id="page-events"><div class="wrap">
 <section class="block">
-<h2>Pick the event. Watch the split move.</h2>
-<p class="lede">Live SN6 events with miner calls. Selecting one redraws the receipt at the top of the Measure page.</p>
+<h2>Live events</h2>
 <div class="panel"><div id="events"><p class="empty">Nothing loaded yet. Run the live check on the Measure page first.</p></div></div>
 </section>
 </div></div>
 
 <div class="page" id="page-proof"><div class="wrap">
 <section class="block">
-<h2>Every route, labelled as it answered.</h2>
-<p class="lede">Live routes are counted. Failed routes stay visible. Locked routes are never dressed up as live.</p>
+<h2>Route proof</h2>
 <h3 style="font-family:var(--serif);font-size:26px;margin:0 0 6px">Routes</h3><div class="rows" id="routes"><p class="empty">No routes read yet. Run the live check on the Measure page.</p></div>
 <h3 style="font-family:var(--serif);font-size:26px;margin:36px 0 6px">Check history</h3>
-<p style="color:var(--muted);margin:0 0 10px">Every check you run in this session, newest first. Nothing leaves your browser.</p>
+
 <div class="rows" id="history"><p class="empty">No checks yet this session.</p></div>
 </section>
 </div></div>
 
 <div class="page" id="page-attack"><div class="wrap">
 <section class="block">
-<h2>Try to break the ledger.</h2>
-<p class="lede">A proof you cannot attack is a claim. These three attacks run against your own packet and the locked routes.</p>
+<h2>Attack the proof</h2>
 <div class="panel">
 <h3 style="margin-top:0">Tamper with the packet</h3>
-<p style="color:var(--muted)">We change the checked time inside your packet, then replay it. The hash must refuse.</p>
+
 <div class="actions"><button class="btn secondary" id="tamper" disabled>Tamper packet and replay</button></div>
 <h3>Probe a locked route</h3>
-<p style="color:var(--muted)">SN22 Desearch needs an API key. We probe it without one, and the refusal stays labelled locked.</p>
+
 <div class="actions"><button class="btn secondary" id="locked">Probe locked SN22 route</button></div>
 <p id="attackResult" role="status"></p>
 <h3>Call it before you seal it</h3>
-<p style="color:var(--muted)">Your paper call is written into the next packet before hashing, so hindsight cannot edit it.</p>
+
 <div class="actions">
 <button class="btn secondary" data-call="lean">Miners lean one way</button>
 <button class="btn secondary" data-call="split">Miners are split</button>
@@ -254,13 +250,12 @@ Crosscheck Ledger</a>
 
 <section class="close"><div class="wrap">
 <h2>Trust the split you can replay.</h2>
-<p>One live check, three subnet routes, one sealed receipt. Free to run, free to attack, impossible to quietly rewrite.</p>
 <div class="cta-row"><button class="btn lime" data-page="measure">Back to Measure</button></div>
 </div></section>
 </main>
 <footer><div class="wrap">
 <span>Crosscheck Ledger · Build with Bittensor Subnets</span>
-<span><a href="https://github.com/Ajengayukusu/crosscheck-ledger">Source on GitHub</a> · Public routes only, locked routes labelled locked</span>
+<span><a href="https://github.com/Ajengayukusu/crosscheck-ledger">Source on GitHub</a></span>
 </div></footer>
 
 <script>
