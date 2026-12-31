@@ -10,7 +10,7 @@ Built for the 2026 Bittensor Global Hackathon, Track 3: Build with Bittensor Sub
 
 ## What it does
 
-One live check reads three keyless subnet routes, with no wallet and no API key:
+One live check reads five keyless subnet routes, with no wallet and no API key:
 
 - SN6 Numinous: decentralized knowledge graph miner calls, with each miner probability distribution.
 - SN50 Synth: public scorer status from the subnet data bucket.
@@ -28,7 +28,7 @@ python3 server.py
 
 Open http://127.0.0.1:8765 and press Run live check.
 
-Terminal proof, same three routes:
+Terminal proof, same five routes:
 
 ```bash
 python3 crosscheck.py
@@ -36,7 +36,7 @@ python3 crosscheck.py
 
 ## Honest limits
 
-Public deployment, final video, and pitch are still in progress for the final submission. Rate limits apply at each subnet public route. Desearch search and Chutes inference returned 401 without a key during testing, so they are not counted as live integrations.
+Submitted to the 2026 Bittensor Global Hackathon, Track 3. Demo https://ajengayukusu.github.io/crosscheck-ledger/ and video https://youtu.be/jhCaWOzCIWk . Rate limits apply at each subnet public route. SN64 Chutes model catalog is live keyless; Chutes inference and Desearch search returned 401 without a key, so inference is not counted as a live integration.
 
 ## Tests
 

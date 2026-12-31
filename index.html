@@ -261,7 +261,7 @@ Crosscheck Ledger</a>
 
 <script>
 const $=id=>document.getElementById(id);
-let packet=null,events=[],selected=null,paperCall=null;const history=[];
+let packet=null,events=[],selected=null,paperCall=null,lastMetrics=null;const history=[];
 const entropy=d=>{const h=-d.reduce((s,p)=>p>0?s+p*Math.log2(p):s,0);return h/Math.log2(d.length)};
 const peak=d=>Math.max(...d);
 function setStatus(t,k=""){const s=$("status");s.textContent=t;s.className="status "+k}
@@ -292,6 +292,8 @@ function measure(){
  const peaks=calls.map(c=>peak(c.statement.distribution)),ents=calls.map(c=>entropy(c.statement.distribution));
  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
  const certainty=Math.round(mean(peaks)*100),split=Math.round(mean(ents)*100);
+ const hb=new Array(50).fill(0);peaks.forEach(p=>hb[Math.min(49,Math.floor(p*50))]++);
+ lastMetrics={miner_calls:calls.length,mean_certainty_pct:certainty,mean_entropy_pct:split,verdict:certainty>=50?"Miners lean one way":"Miners are split",histogram_bins_50:hb};
  $("verdict").textContent=certainty>=50?"Miners lean one way":"Miners are split";
  $("summary").textContent=selected.event.description;
  $("mCalls").textContent=calls.length;
@@ -327,10 +329,10 @@ async function readRoutes(){
 }
 function routeDetail(r){
  if(!r.ok)return "Failure kept visible: "+r.error;
- if(r.name.startsWith("SN6"))return (r.data.events||[]).length+" live events with miner calls.";
- if(r.name.startsWith("SN50"))return "Scorer state at block "+(r.data.metagraph?r.data.metagraph.block:"unknown")+", "+(r.data.metagraph?r.data.metagraph.n:"?")+" neurons.";
  if(r.name.includes("board")){const ms=r.data.miners||[];const right=ms.reduce((a,m)=>a+m.statements_right,0);const wrong=ms.reduce((a,m)=>a+m.statements_wrong,0);return ms.length+" miners judged. Field hit rate "+(100*right/(right+wrong)).toFixed(1)+"% of "+(right+wrong).toLocaleString()+" judged statements. Certainty is not correctness.";}
  if(r.name.startsWith("SN64"))return (r.data.data||[]).length+" live models in the public catalog, priced per token.";
+ if(r.name.startsWith("SN6"))return (r.data.events||[]).length+" live events with miner calls.";
+ if(r.name.startsWith("SN50"))return "Scorer state at block "+(r.data.metagraph?r.data.metagraph.block:"unknown")+", "+(r.data.metagraph?r.data.metagraph.n:"?")+" neurons.";
  return "Finalized head "+String(r.data.result||"").slice(0,18)+"…";
 }
 async function run(){
@@ -347,13 +349,13 @@ async function run(){
   renderEvents();measure();
   const live=routes.filter(r=>r.ok).length;
   packet={product:"Crosscheck Ledger",checked_at:new Date().toISOString(),paper_call:paperCall,
-   selected_event:selected?selected.event:null,
+   selected_event:selected?selected.event:null,metrics:lastMetrics,
    routes:routes.map(r=>({name:r.name,execution_mode:r.ok?"LIVE_KEYLESS":"FAILED_VISIBLE",ok:r.ok,status:r.status,latency_ms:r.latency_ms,cost_usd:r.cost_usd,auth:r.auth,error:r.error,detail:routeDetail(r)}))};
   packet.hash=await sha(JSON.stringify({...packet,hash:undefined}));
   $("hash").textContent=packet.hash;$("hashbox").hidden=false;
   $("packetJson").textContent=JSON.stringify(packet,null,2);$("packetDetails").hidden=false;
   history.unshift({at:packet.checked_at,live,verdict:$("verdict").textContent,hash:packet.hash});
-  $("history").innerHTML=history.map(h=>`<div class="row"><b>${h.verdict}</b><span class="desc">${new Date(h.at).toLocaleString()} · ${h.live} of 5 routes live</span><span class="mono">${h.hash.slice(0,12)}…</span></div>`).join("");
+  $("history").innerHTML=history.map(h=>`<div class="row"><b>${h.verdict}</b><span class="desc">${new Date(h.at).toLocaleString()} (${Intl.DateTimeFormat().resolvedOptions().timeZone}) · ${h.live} of 5 routes live</span><span class="mono">${h.hash.slice(0,12)}…</span></div>`).join("");
   $("download").disabled=false;$("copy").disabled=false;$("tamper").disabled=false;
   const stamp=$("stamp");
   stamp.textContent=live===5?"SEALED · 5 LIVE ROUTES":"PARTIAL · "+live+" OF 5 LIVE";
