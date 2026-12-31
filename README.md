@@ -12,9 +12,11 @@ Built for the 2026 Bittensor Global Hackathon, Track 3: Build with Bittensor Sub
 
 One live check reads five keyless subnet routes, with no wallet and no API key:
 
-- SN6 Numinous: decentralized knowledge graph miner calls, with each miner probability distribution.
+- SN6 Numinous miner calls: decentralized knowledge graph calls, with each miner probability distribution.
+- SN6 Numinous judged board: 256 miners scored against judged ground truth, with the field hit rate.
 - SN50 Synth: public scorer status from the subnet data bucket.
 - SN19 blockmachine: finalized Bittensor head through the free public RPC endpoint.
+- SN64 Chutes: live model catalog with per-token pricing.
 
 The disagreement histogram bins every miner peak certainty for the selected event. Mean peak certainty and mean distribution entropy turn a pile of miner calls into one readable verdict: miners lean one way, or miners are split.
 
@@ -44,4 +46,4 @@ Submitted to the 2026 Bittensor Global Hackathon, Track 3. Demo https://ajengayu
 python3 test_routes.py
 ```
 
-Four live checks: SN6 distributions, SN50 scorer block, SN19 finalized head, and packet tamper rejection.
+Six live checks: SN6 distributions, SN6 judged board hit rate, SN50 scorer block, SN19 finalized head, SN64 model catalog, and packet tamper rejection.
