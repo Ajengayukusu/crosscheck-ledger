@@ -14,7 +14,7 @@ One live check reads five keyless subnet routes, with no wallet and no API key:
 
 - SN6 Numinous miner calls: decentralized knowledge graph calls, with each miner probability distribution.
 - SN6 Numinous judged board: 256 miners scored against judged ground truth, with the field hit rate.
-- SN50 Synth: public scorer status from the subnet data bucket.
+- SN50 Synth: public scorer status, read in the browser through a small CORS proxy in api/sn50.js because the subnet endpoint sends no CORS header.
 - SN19 blockmachine: finalized Bittensor head through the free public RPC endpoint.
 - SN64 Chutes: live model catalog with per-token pricing.
 

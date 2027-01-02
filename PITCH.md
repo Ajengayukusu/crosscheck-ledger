@@ -16,7 +16,7 @@ Every check seals an evidence packet with a SHA-256 hash. Download it, replay it
 Subnet consumers and validator operators who route work by miner output and need a disagreement signal before trusting it. Free public check, paid API and MCP access for teams embedding the signal. MCP server included: `python3 mcp_server.py`.
 
 ## Proof
-Live demo, open source, four live route tests plus tamper rejection, checkpoint 2 and 3 submitted, build in public thread posted.
+Live demo, open source, six live checks including tamper rejection, checkpoint 2 and 3 submitted, build in public thread posted.
 
 ## Ask
 Track 3, Build with Bittensor Subnets. Crosscheck Ledger turns miner disagreement into a measured, replayable signal the ecosystem can build on.
