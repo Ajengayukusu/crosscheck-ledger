@@ -2,9 +2,15 @@
 import hashlib, json, urllib.request
 
 def get(url):
-    req=urllib.request.Request(url,headers={"user-agent":"CrosscheckLedger/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.status, json.loads(r.read())
+    last = None
+    for _ in range(3):
+        req=urllib.request.Request(url,headers={"user-agent":"curl/8.0","accept":"application/json","accept-encoding":"identity"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.status, json.loads(r.read())
+        except Exception as e:
+            last = e
+    raise last
 
 def post(url, payload):
     last = None
