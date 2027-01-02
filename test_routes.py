@@ -28,7 +28,7 @@ def test_sn6():
     return f"{len(d['events'])} events, {len(calls)} distributions"
 
 def test_sn50():
-    s, d = get("https://sn50-validator-test-450480.s3.us-east-2.amazonaws.com/v1/latest/status.json")
+    s, d = get("https://synth.arbos.life/latest/status.json")
     assert s == 200 and d["metagraph"]["block"] > 0
     return f"block {d['metagraph']['block']}"
 

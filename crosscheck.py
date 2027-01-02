@@ -6,7 +6,7 @@ from server import fetch
 
 routes = [
     fetch("SN6 Numinous DKG calls", "https://api.numinouslabs.io/api/v3/dkg/calls"),
-    fetch("SN50 Synth public status", "https://sn50-validator-test-450480.s3.us-east-2.amazonaws.com/v1/latest/status.json"),
+    fetch("SN50 Synth public status", "https://synth.arbos.life/latest/status.json"),
     fetch("SN19 blockmachine finalized head", "https://rpc.blockmachine.io", {"jsonrpc": "2.0", "id": 1, "method": "chain_getFinalizedHead", "params": []}),
 ]
 for r in routes:

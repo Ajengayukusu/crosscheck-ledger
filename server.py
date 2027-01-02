@@ -36,7 +36,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/live":
             sn6 = fetch("SN6 Numinous DKG calls", "https://api.numinouslabs.io/api/v3/dkg/calls")
-            sn50 = fetch("SN50 Synth public status", "https://sn50-validator-test-450480.s3.us-east-2.amazonaws.com/v1/latest/status.json")
+            sn50 = fetch("SN50 Synth public status", "https://synth.arbos.life/latest/status.json")
             sn19 = fetch("SN19 blockmachine finalized head", "https://rpc.blockmachine.io", {"jsonrpc": "2.0", "id": 1, "method": "chain_getFinalizedHead", "params": []})
             self.send_json({"checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "routes": [sn6, sn50, sn19]})
             return
