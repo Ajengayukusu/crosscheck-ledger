@@ -321,7 +321,7 @@ async function fetchJson(url,opts){
 async function readRoutes(){
  return Promise.all([
   timed("SN6 Numinous miner calls",()=>fetchJson("https://api.numinouslabs.io/api/v3/dkg/calls")),
-  timed("SN50 Synth scorer status",()=>fetchJson("https://synth.arbos.life/latest/status.json")),
+  timed("SN50 Synth scorer status",()=>fetchJson("https://crosscheck-ledger-ajengayukusu.vercel.app/api/sn50")),
   timed("SN19 blockmachine finalized head",()=>fetchJson("https://rpc.blockmachine.io",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method:"chain_getFinalizedHead",params:[]})})),
   timed("SN6 Numinous judged board",()=>fetchJson("https://api.numinouslabs.io/api/v3/dkg/board")),
   timed("SN64 Chutes model catalog",()=>fetchJson("https://llm.chutes.ai/v1/models"))
